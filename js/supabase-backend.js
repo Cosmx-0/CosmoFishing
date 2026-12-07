@@ -27,6 +27,7 @@
         if (j && j.external) {
           SB.providers.email = j.external.email !== false;
           SB.providers.google = !!j.external.google;
+          if (root.UI && root.UI.current === 'tk' && root.UI.rerender) root.UI.rerender();
         }
       })
       .catch(() => {});

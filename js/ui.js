@@ -58,7 +58,9 @@ $('btn-fs').addEventListener('click', () => UI.toggleFullscreen());
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => UI.fsUpdate()));
 UI.fsUpdate(true);
 $('panel-close').addEventListener('click', () => UI.close());
-$('overlay').addEventListener('pointerdown', e => { if (e.target.id === 'overlay' && !UI.locked) UI.close(); });
+let ovDown = false;
+$('overlay').addEventListener('pointerdown', e => { ovDown = e.target.id === 'overlay'; });
+$('overlay').addEventListener('click', e => { if (ovDown && e.target.id === 'overlay' && !UI.locked) UI.close(); ovDown = false; });
 $('panel-body').addEventListener('click', e => {
 const b = e.target.closest('[data-act]');
 if (b) UI.onAction(b.dataset.act, b);

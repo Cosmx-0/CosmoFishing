@@ -275,6 +275,7 @@
 
   async function authEmail(isSignup) {
     if (!sbReady() || frozen) return;
+    T.lastErr = '';
     const emEl = $('tk-email'), pwEl = $('tk-pass');
     const email = (emEl ? emEl.value : T.emailNhap || '').trim();
     const password = (pwEl ? pwEl.value : T.passNhap || '');
@@ -315,6 +316,7 @@
 
   async function authGoogle() {
     if (!sbReady() || frozen) return;
+    T.lastErr = '';
     note('กำลังเปิดหน้าต่างเข้าสู่ระบบ Google…', 'dim');
     const { error } = await SB().client.auth.signInWithOAuth({
       provider: 'google',
@@ -463,7 +465,7 @@
           ${hasGoogle ? '<button data-act="tk-google">🌐 เข้าสู่ระบบด้วย Google</button>' : ''}
         </div>
       </div>
-      <p class="tk-note" id="tk-note"></p>
+      <p class="tk-note${T.lastErr ? ' bad' : ''}" id="tk-note">${esc(T.lastErr || '')}</p>
       <p class="dim tk-small">ไม่บังคับ: หากไม่เข้าสู่ระบบก็ยังเล่นคนเดียวได้ตามปกติ โดยบันทึกไว้บนเครื่องนี้</p>`;
   };
 
@@ -524,6 +526,23 @@
     if (Date.now() - pushedAt >= PUSH_MS) push();
   }
 
+  function checkOAuthError() {
+    const readParams = str => new URLSearchParams(String(str || '').replace(/^[?#]/, ''));
+    const q = readParams(location.search), h = readParams(location.hash);
+    const err = h.get('error_description') || q.get('error_description') || h.get('error') || q.get('error');
+    if (!err) return '';
+    try {
+      q.delete('error'); q.delete('error_code'); q.delete('error_description');
+      const qs = q.toString();
+      history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : ''));
+    } catch (e) {}
+    const txt = decodeURIComponent(String(err).replace(/\+/g, ' '));
+    if (/Unable to exchange external code/i.test(txt)) {
+      return 'เข้าสู่ระบบ Google ไม่สำเร็จ: Client ID หรือ Client Secret ในหน้า Supabase → Authentication → Providers → Google ไม่ตรงกับ Google Cloud (กรุณาลบแล้ววาง Client Secret ใหม่ให้ถูกต้อง)';
+    }
+    return 'เข้าสู่ระบบไม่สำเร็จ: ' + txt;
+  }
+
   async function boot() {
     T.on = !(CC.Sync && CC.Sync.enabled) && sbReady();
     if (!T.on) {
@@ -532,6 +551,11 @@
       return;
     }
     loadSt();
+    const oauthErr = checkOAuthError();
+    if (oauthErr) {
+      T.lastErr = oauthErr;
+      setTimeout(() => UI.toast('⚠ ' + oauthErr, 'bad', 10000), 600);
+    }
     const el = $('h-sync');
     if (el) {
       el.title = 'บัญชีคลาวด์ Supabase: เก็บความคืบหน้าไว้เล่นข้ามเครื่องและเล่นออนไลน์';

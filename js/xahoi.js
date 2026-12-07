@@ -9,7 +9,7 @@ function goc() {
 const u = String(DEV_URL || CC.ONLINE_URL || '').trim().replace(/\/+$/, '');
 return /^(wss?|https?):\/\/[^\s/?#]+/i.test(u) ? u.replace(/^ws/i, 'http') + '/xh' : '';
 }
-X.co = () => !!goc();
+X.co = () => (CC.SB && CC.SB.ready()) || !!goc();
 X.thu = () => !!thu();
 function docVe(v) {
 try {
@@ -23,7 +23,9 @@ return o && typeof o.m === 'string' ? { ma: o.m, ten: typeof o.n === 'string' ? 
 X.toi = () => {
 const t = thu();
 if (t) return t;
-const T = CC.TaiKhoan, v = T && T.ve && T.ve(), o = v && docVe(v);
+const T = CC.TaiKhoan;
+if (T && T.ma && T.ma()) return { ma: T.ma(), ten: (T.ten && T.ten()) || '' };
+const v = T && T.ve && T.ve(), o = v && docVe(v);
 if (o) return { ma: o.ma, ten: (T.ten && T.ten()) || o.ten };
 return null;
 };
@@ -37,6 +39,7 @@ try { return (await T.xinVe(!!moi)) || ''; } catch (e) { return ''; }
 }
 X.goi = async (path, opt) => {
 opt = opt || {};
+if (!DEV_URL && CC.SB && CC.SB.ready()) return CC.SB.xaHoiGoi(path, opt);
 const g = goc();
 if (!g) return { ok: false, why: 'tat' };
 const h = {};
@@ -67,7 +70,7 @@ const LOI = {
 tat: 'เซิร์ฟเวอร์ออนไลน์ยังไม่เปิดให้บริการ',
 cu: 'เซิร์ฟเวอร์ออนไลน์ยังไม่ได้อัปเดตสำหรับฟีเจอร์นี้ ผู้พัฒนากำลังปรับปรุง กรุณากลับมาใหม่ภายหลัง',
 mang: 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง',
-ve: 'ต้องเข้าสู่ระบบ Google และตั้งชื่อผู้เล่น (ในหน้าต่าง 👤 บัญชี) จึงจะใช้ฟีเจอร์นี้ได้',
+ve: 'ต้องเข้าสู่ระบบบัญชีและตั้งชื่อผู้เล่น (ในหน้าต่าง 👤 บัญชี) จึงจะใช้ฟีเจอร์นี้ได้',
 sai: 'ข้อมูลที่ส่งไม่ถูกต้อง',
 nhieu: 'คุณดำเนินการถี่เกินไป กรุณารอสักครู่แล้วลองใหม่',
 cam: 'บัญชีนี้ถูกระงับการเล่นออนไลน์ชั่วคราว',

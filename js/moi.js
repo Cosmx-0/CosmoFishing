@@ -22,7 +22,7 @@ return s;
 })();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {   } };
 const M = CC.Moi = { st, msg: '', msgCls: '', err: '' };
-M.on = () => !(CC.Sync && CC.Sync.enabled) && location.protocol.indexOf('http') === 0 && (!IS_LOCAL || QS.get('moi') === '1');
+M.on = () => !(CC.Sync && CC.Sync.enabled) && ((CC.SB && CC.SB.ready()) || (location.protocol.indexOf('http') === 0 && (!IS_LOCAL || QS.get('moi') === '1')));
 const TK = () => CC.TaiKhoan || {};
 const myName = () => (TK().ten && TK().ten()) || '';
 const myTk = () => (TK().token && TK().token()) || '';
@@ -32,6 +32,9 @@ mang: 'อินเทอร์เน็ตช้าหรือเซิร์�
 };
 const WHY = { tuminh: 'ไม่สามารถเชิญตัวเองได้', daco: 'เครื่องนี้เคยนับคำเชิญของคนอื่นไปแล้ว', khongco: 'ไม่พบรหัสเชิญนี้แล้ว', sai: 'รหัสเชิญไม่ถูกต้อง' };
 async function call(body) {
+if (CC.SB && CC.SB.ready()) {
+try { return await CC.SB.moiCall(body); } catch (e) { throw Object.assign(new Error('network'), { kind: 'mang' }); }
+}
 let r;
 try {
 r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });

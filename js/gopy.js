@@ -22,6 +22,7 @@ return [`v${VERSION}`, location.host || 'file', `${innerWidth}x${innerHeight}${U
 `${Object.keys(q.done || {}).length} ภารกิจ`].join(' · ');
 }
 async function deliver(it) {
+if (CC.SB && CC.SB.ready()) return CC.SB.sendFeedback(it);
 const S = CC.Sync;
 if (S && S.enabled) {
 const r = await fetch(S.api() + '/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -134,5 +135,5 @@ setTimeout(() => UI.toast('💬 เกมสนุกไหม? กด “ข้
 }
 return r;
 };
-window.addEventListener('DOMContentLoaded', () => setTimeout(() => { if ((!IS_LOCAL || (CC.Sync && CC.Sync.enabled)) && load().some(x => !x.sent)) flush(); }, 4000));
+window.addEventListener('DOMContentLoaded', () => setTimeout(() => { if (((CC.SB && CC.SB.ready()) || !IS_LOCAL || (CC.Sync && CC.Sync.enabled)) && load().some(x => !x.sent)) flush(); }, 4000));
 })();

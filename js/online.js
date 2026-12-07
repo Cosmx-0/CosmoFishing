@@ -34,6 +34,7 @@ const DEV_URL = LOCAL ? QS.get('online') || '' : '';
 const DEV_THU = DEV_URL ? QS.get('thu') || '' : '';
 if (DEV_THU && !cfg.bat) { cfg.bat = true; saveCfg(); }
 function base() {
+if (!DEV_URL && CC.SB && CC.SB.ready()) return { sb: true, http: 'sb', ws: 'sb' };
 const u = String(DEV_URL || CC.ONLINE_URL || '').trim().replace(/\/+$/, '');
 if (!/^(wss?|https?):\/\/[^\s/?#]+/i.test(u)) return null;
 return { http: u.replace(/^ws/i, 'http'), ws: u.replace(/^http/i, 'ws') };
@@ -82,10 +83,14 @@ const old = cfg.phong;
 if (old && old.ho === w.ho && ID_RE.test(old.id || '') && Date.now() - (old.luc || 0) < 15 * 60e3 && (!w.canh || old.canh === w.canh)) id = old.id;
 if (!id) {
 try {
+if (b.sb) {
+id = (await CC.SB.findRoom(w.ho, w.canh || '', C.tru)) || '';
+} else {
 const tru = C.tru.length ? '&tru=' + encodeURIComponent(C.tru.join(',')) : '';
 const r = await getJson(`${b.http}/sanh?ho=${encodeURIComponent(w.ho)}${w.canh ? '&canh=' + encodeURIComponent(w.canh) : ''}${tru}`, 7000);
-if (gen !== C.gen) return;
 id = r && r.ok ? (typeof r.id === 'string' && ID_RE.test(r.id) ? r.id : typeof r.goiY === 'string' ? r.goiY : '') : '';
+}
+if (gen !== C.gen) return;
 } catch (e) { if (gen !== C.gen) return; }
 if (!ID_RE.test(id)) return retry();
 }
@@ -95,7 +100,7 @@ openWs(b.ws, id);
 }
 function openWs(wsBase, id) {
 let ws;
-try { ws = new WebSocket(`${wsBase}/phong/${encodeURIComponent(id)}`); } catch (e) { cfg.phong = null; return retry(); }
+try { ws = wsBase === 'sb' && CC.SB ? CC.SB.openRoomSocket(id) : new WebSocket(`${wsBase}/phong/${encodeURIComponent(id)}`); } catch (e) { cfg.phong = null; return retry(); }
 C.ws = ws; C.st = 'noi'; C.got = false; C.stopRetry = false; C.id = id; dirty();
 ws.onopen = () => {
 if (C.ws !== ws) return;
@@ -1289,7 +1294,7 @@ function pondBox() {
 const b = base(), who = me(), signed = !!(who.tk && who.ten);
 let body;
 if (!b) body = '<span class="dim">เซิร์ฟเวอร์ออนไลน์ยังไม่เปิดให้บริการ — คุณยังตกปลาคู่กับเพื่อนข้างบ่อในโหมดออฟไลน์ได้ตามปกติ</span>';
-else if (!who.tk) body = 'ต้อง <b>เข้าสู่ระบบ Google</b> และตั้ง <b>ชื่อผู้เล่น</b> เพื่อให้เพื่อนเห็นคุณในบ่อ <button data-act="tk-mo">👤 บัญชี</button>';
+else if (!who.tk) body = 'ต้อง <b>เข้าสู่ระบบบัญชี</b> และตั้ง <b>ชื่อผู้เล่น</b> เพื่อให้เพื่อนเห็นคุณในบ่อ <button data-act="tk-mo">👤 บัญชี</button>';
 else if (!who.ten) body = 'ตั้ง <b>ชื่อผู้เล่น</b> ก่อน (หนึ่งบัญชีต่อหนึ่งชื่อ ไม่ซ้ำใคร) <button data-act="tk-mo">👤 ตั้งชื่อ</button>';
 else {
 const inR = room ? ` · อยู่ในห้อง <b>${esc(pondName())} #${room.so}</b> (${room.ds.size} คน) <button data-act="on-mo">เปิดหน้าต่างออนไลน์</button>` : C.st === 'loi' ? ` · <span class="bad">${esc(stText())}</span>` : '';

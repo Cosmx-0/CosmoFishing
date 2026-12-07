@@ -2,8 +2,14 @@
 #h-sync.tk-link:hover { color: var(--accent); }
 #panel .tk-g { min-height: 44px; margin: 14px 0 6px; display: flex; justify-content: flex-start; }
 #panel .tk-note { min-height: 1.2em; margin: 4px 0 8px; }
+#panel .tk-note.good { color: #7ae582; }
 #panel .tk-note.warn { color: var(--accent); }
 #panel .tk-note.bad { color: var(--warn); }
+#panel .tk-tabs { margin: 10px 0 8px; }
+#panel .tk-form { margin: 8px 0 6px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; background: rgba(255, 255, 255, 0.04); max-width: 400px; }
+#panel .tk-form label { display: block; margin: 8px 0 4px; font-size: 14px; }
+#panel .tk-form label:first-child { margin-top: 0; }
+#panel .tk-form input { width: 100%; box-sizing: border-box; margin: 0; }
 #panel .tk-small { font-size: 13px; }
 #panel .tk-ma { letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
 #panel button.tk-del { background: none; border: none; padding: 0 0 0 4px; color: var(--warn); text-decoration: underline; font-size: 13px; cursor: pointer; }
